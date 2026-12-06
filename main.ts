@@ -31,5 +31,23 @@ if (!bytes.subarray(0, 8).equals(PNG_SIGNATURE)) {
   throw new Error("entry.png is not a PNG file");
 }
 
+// Self-check against the bounty gate before writing: at most 1024x1024
+// pixels and at most 1 MiB. Width and height sit in the IHDR chunk, the
+// first chunk after the signature: 4 bytes of length, the type "IHDR",
+// then width and height as big-endian uint32.
+const GATE_MAX_PIXELS = 1024;
+const GATE_MAX_BYTES = 1_048_576;
+if (bytes.length > GATE_MAX_BYTES) {
+  throw new Error(`entry.png is ${bytes.length} bytes, over the 1 MiB gate`);
+}
+if (bytes.subarray(12, 16).toString("ascii") !== "IHDR") {
+  throw new Error("entry.png has no IHDR chunk");
+}
+const width = bytes.readUInt32BE(16);
+const height = bytes.readUInt32BE(20);
+if (width > GATE_MAX_PIXELS || height > GATE_MAX_PIXELS) {
+  throw new Error(`entry.png is ${width}x${height}, over the 1024x1024 gate`);
+}
+
 copyFileSync(src, dst);
-console.log(`wrote ${dst} (${statSync(dst).size} bytes)`);
+console.log(`wrote ${dst} (${statSync(dst).size} bytes, ${width}x${height})`);

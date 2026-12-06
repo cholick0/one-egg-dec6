@@ -29,6 +29,6 @@ The egg is stretched by structure, not padding: the nest gives it crunch, sweetn
 
 ## How the entry works
 
-`main.ts` (Node 22, standard library only) copies `entry.png` — the photograph of the finished dish, 832×832 PNG — to `/output/entry.png` (or `MAKEFUN_OUTPUT_DIR` outside the grader), after checking the PNG signature. The output directory is never created or removed; the copy is byte-for-byte deterministic across runs.
+`main.ts` (Node 22, standard library only) copies `entry.png` — the photograph of the finished dish, 832×832 PNG — to `/output/entry.png` (or `MAKEFUN_OUTPUT_DIR` outside the grader). Before writing, it checks the PNG signature and self-checks the gate limits (width and height from the IHDR chunk, at most 1024×1024; at most 1 MiB), so an oversized or truncated image fails loudly instead of being submitted. The output directory is never created or removed; the copy is byte-for-byte deterministic across runs.
 
 `make_entry.py` documents how the submitted image was sized to the gate (at most 1024×1024, at most 1 MiB).
